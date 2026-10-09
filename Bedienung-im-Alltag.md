@@ -45,7 +45,7 @@ data:
   kg: 12
 ```
 
-Alternativ in *Entwicklerwerkzeuge → Aktionen* die Aktion **„Salzbestand setzen“** auswählen.
+Alternativ in *Entwicklerwerkzeuge → Aktionen* die Aktion **„Salzbestand setzen“** auswählen. Der Zähler „Regenerationen seit Nachfüllen“ bleibt dabei unverändert; beide Werte sind voneinander unabhängig.
 
 ## Eine Regeneration wurde nicht erkannt
 
@@ -57,7 +57,18 @@ data:
   count: 1
 ```
 
-Das erhöht beide Zähler, zieht Salz ab und setzt „Letzte Regeneration“ auf **jetzt**. Damit beginnt auch die 7-Tage-Frist neu, und die Meldung „Regeneration überfällig“ verschwindet.
+Das erhöht beide Zähler und zieht Salz ab. „Letzte Regeneration“ wird auf **jetzt** gesetzt. Damit beginnt auch die 7-Tage-Frist neu, und die Meldung „Regeneration überfällig“ verschwindet.
+
+Weißt du, wann die Anlage tatsächlich regeneriert hat, gibst du den Zeitpunkt mit an (ab 1.2.1). Das ist wichtig für die 7-Tage-Frist: Sie richtet sich nach dem Tag der Regeneration und nicht nach dem Tag, an dem du sie nachträgst.
+
+```yaml
+action: water_softener_refill_sensor.add_regeneration
+data:
+  count: 1
+  datetime: "2026-10-04 02:40:00"
+```
+
+Der Zeitpunkt darf nicht in der Zukunft liegen, ohne Zeitzone gilt Ortszeit. Trägst du einen Zeitpunkt nach, der **älter** ist als die bisherige letzte Regeneration, wird er gezählt und im Verlauf vermerkt, „Letzte Regeneration“ wandert aber nicht zurück.
 
 Umgekehrt: Wurde fälschlich eine Regeneration gezählt, stellst du den Salzbestand mit `set_salt_stock` richtig. Den Zähler „Regenerationen seit Nachfüllen“ kannst du mit `set_regenerations_since_refill` einstellen (siehe unten). Der Gesamtzähler lässt sich nicht zurückdrehen.
 
@@ -83,16 +94,27 @@ data:
   count: 12
 ```
 
-Setzt die Anzahl der Regenerationen seit dem letzten Füllen bis voll und **berechnet den Salzbestand neu**: Behältergröße − Anzahl × Verbrauch pro Regeneration. Der Gesamtzähler wird bei Bedarf auf mindestens diese Anzahl angehoben. Die Meldung „Salz nachfüllen“ wird sofort neu bewertet.
+Setzt die Anzahl der Regenerationen seit dem letzten Füllen bis voll. Der Salzbestand ändert sich **relativ**: um (bisherige Anzahl − neue Anzahl) × Verbrauch pro Regeneration, begrenzt auf 0 bis Behältergröße. Direkt nach der Einrichtung mit vollem Behälter ergibt das Behältergröße − Anzahl × Verbrauch. Dieselbe Zahl noch einmal einzutragen ändert nichts, und Salz, das du zwischendurch nachgefüllt hast, bleibt erhalten. Der Gesamtzähler wird bei Bedarf auf mindestens diese Anzahl angehoben. Die Meldung „Salz nachfüllen“ wird sofort neu bewertet.
+
+## Zeitumstellung: die Uhr der Anlage
+
+Die Uhr der Anlage stellt sich nicht selbst um. Zweimal im Jahr gilt deshalb:
+
+1. Warte die Umstellungsnacht ab. Die Integration erwartet in dieser Nacht, dass die Anlage noch auf der **alten** Zeit läuft.
+2. Stelle die Uhr der Anlage **am Sonntag nach 03:00 Uhr** auf die neue Zeit.
+3. Wurde sie schon vorher umgestellt und die Regeneration in dieser Nacht nicht erkannt, trägst du sie mit `add_regeneration` (mit `datetime`) nach.
+
+Die Hintergründe stehen unter [Funktionsweise](Funktionsweise#die-nächte-der-zeitumstellung).
 
 ## Meldungen
 
 | Meldung | Wann | Wie sie verschwindet |
 |---|---|---|
 | **Salz nachfüllen** | Restbestand ≤ Warnschwelle | Nachfüllen mit Menge bestätigen, sodass der Restbestand wieder über der Schwelle liegt (oder „Behälter voll“) |
-| **Regeneration überfällig** | Am 7-Tage-Fälligkeitstag wurde nach der Auswertung keine Regeneration erkannt | Sobald wieder eine Regeneration gezählt wird (automatisch bei der nächsten erkannten oder per `add_regeneration`) |
+| **Regeneration überfällig** | Am 7-Tage-Fälligkeitstag wurde nach der Auswertung keine Regeneration erkannt. Die Meldung nennt den Fälligkeitstag | Sobald wieder eine Regeneration gezählt wird (automatisch bei der nächsten erkannten oder per `add_regeneration`) |
+| **Einheit des Wasserzählers unbekannt** (ab 1.2.1) | Der Wasserzähler meldet keine oder keine bekannte Volumeneinheit. Solange das so ist, wird nichts gezählt | Sobald ein Wert mit bekannter Einheit kommt. Am Sensor eine Einheit einstellen oder einen anderen Wasserzähler wählen |
 
-Die Meldungen erscheinen in der **Glocke** der Seitenleiste. Nach einem Neustart von Home Assistant werden sie bei Bedarf automatisch neu angelegt. Die Sprache folgt der Home-Assistant-Sprache (Deutsch oder Englisch).
+Die Meldungen erscheinen in der **Glocke** der Seitenleiste. Nach einem Neustart von Home Assistant werden sie bei Bedarf automatisch neu angelegt. Beim Entladen oder Deaktivieren der Integration werden sie entfernt und beim Laden bei Bedarf neu angelegt. Die Sprache folgt der Home-Assistant-Sprache (Deutsch oder Englisch).
 
 ## Benachrichtigung aufs Handy
 
@@ -103,7 +125,7 @@ automation:
   - alias: Enthärtung Salz nachfüllen
     triggers:
       - trigger: state
-        entity_id: binary_sensor.enthaertungsanlage_salz_nachfullen
+        entity_id: binary_sensor.enthartungsanlage_salz_nachfullen
         to: "on"
     actions:
       - action: notify.mobile_app_dein_handy
@@ -112,7 +134,7 @@ automation:
           message: "Das Salz der Enthärtungsanlage reicht nur noch für wenige Regenerationen."
 ```
 
-Entitäts-ID und Notify-Dienst sind Beispiele. Die genauen Entitäts-IDs findest du unter *Einstellungen → Geräte & Dienste → Entitäten*, den Notify-Dienst unter *Entwicklerwerkzeuge → Aktionen*. Das Gleiche geht mit **„Regeneration überfällig“**.
+Entitäts-ID und Notify-Dienst sind Beispiele. Home Assistant macht aus dem „ä“ im Namen ein „a“: Aus „Enthärtungsanlage“ wird `enthartungsanlage`. Die genauen Entitäts-IDs findest du unter *Einstellungen → Geräte & Dienste → Entitäten*, den Notify-Dienst unter *Entwicklerwerkzeuge → Aktionen*. Das Gleiche geht mit **„Regeneration überfällig“**.
 
 ## Dashboard
 
@@ -122,13 +144,13 @@ Eine einfache Karte mit den wichtigsten Werten:
 type: entities
 title: Enthärtungsanlage
 entities:
-  - entity: sensor.enthaertungsanlage_salzfullstand
-  - entity: sensor.enthaertungsanlage_restbestand_regenerationen
-  - entity: sensor.enthaertungsanlage_letzte_regeneration
-  - entity: sensor.enthaertungsanlage_nachste_regeneration_spatestens
-  - entity: number.enthaertungsanlage_nachgefullte_salzmenge
-  - entity: button.enthaertungsanlage_salz_nachgefullt
-  - entity: button.enthaertungsanlage_behalter_voll
+  - entity: sensor.enthartungsanlage_salzfullstand
+  - entity: sensor.enthartungsanlage_restbestand_regenerationen
+  - entity: sensor.enthartungsanlage_letzte_regeneration
+  - entity: sensor.enthartungsanlage_nachste_regeneration_spatestens
+  - entity: number.enthartungsanlage_nachgefullte_salzmenge
+  - entity: button.enthartungsanlage_salz_nachgefullt
+  - entity: button.enthartungsanlage_behalter_voll
 ```
 
 Auch hier sind die Entitäts-IDs Beispiele und müssen an deine angepasst werden.

@@ -6,12 +6,12 @@ Nachschlagewerk. Alle Entitäten gehören zu **einem Gerät** mit dem Namen, den
 
 | Name | Einheit / Typ | Bedeutung |
 |---|---|---|
-| **Regenerationen gesamt** | Zahl, steigend | Alle erkannten und nachgetragenen Regenerationen seit der Einrichtung |
+| **Regenerationen gesamt** | Zahl, steigend | Alle erkannten und nachgetragenen Regenerationen seit der Einrichtung. Wird auch angehoben, wenn „Regenerationen seit Nachfüllen korrigieren“ eine größere Anzahl setzt |
 | **Regenerationen seit Nachfüllen** | Zahl | Regenerationen seit der Behälter zuletzt **voll** war (siehe [Funktionsweise](Funktionsweise#4-nachfüllen-bestätigen)) |
 | **Salzbestand** | kg | Rechnerischer Bestand. Zusatzattribute: `capacity_kg`, `per_regeneration_kg` |
 | **Salzfüllstand** | % | Bestand im Verhältnis zur Behältergröße |
 | **Restbestand Regenerationen** | Zahl | Für wie viele Regenerationen das Salz noch reicht (abgerundet). Zusatzattribut: `warn_at` (Warnschwelle) |
-| **Letzte Regeneration** | Zeitstempel | Zeitpunkt, an dem der Schwellwert überschritten wurde. Zusatzattribut: `history` (die letzten 10) |
+| **Letzte Regeneration** | Zeitstempel | Zeitpunkt der letzten Regeneration: bei einer erkannten der Moment, in dem der Schwellwert überschritten wurde; bei einer nachgetragenen der angegebene Zeitpunkt (ohne Angabe: jetzt); sonst der von Hand gesetzte Zeitpunkt. Ein älterer nachgetragener Zeitpunkt verschiebt ihn nicht zurück. Zusatzattribut: `history` (die letzten 10, neueste zuerst) |
 | **Nächste Regeneration spätestens** | Zeitstempel | 7 Tage nach der letzten Regeneration, zu Beginn des Zeitfensters. Leer, solange noch keine Regeneration bekannt ist |
 | **Letztes Nachfüllen** | Zeitstempel, Diagnose | Wann zuletzt Salz bestätigt wurde |
 | **Verbrauch im Zeitfenster** | Liter, Diagnose | Wasserverbrauch des laufenden oder zuletzt ausgewerteten Zeitfensters. Leer, solange noch kein Fenster erfasst wurde |
@@ -29,7 +29,7 @@ Nachschlagewerk. Alle Entitäten gehören zu **einem Gerät** mit dem Namen, den
 |---|---|---|
 | **Nachgefüllte Salzmenge** | kg | Zahlenfeld von 0 bis zur Behältergröße in 0,5-kg-Schritten. Die Menge, die mit der Taste „Salz nachgefüllt“ bestätigt wird. Springt nach dem Bestätigen auf 0. **Wird nicht gespeichert:** Nach einem Neustart steht sie wieder auf 0 |
 | **Letzte Regeneration korrigieren** | Datum und Uhrzeit (Konfiguration) | Zeitpunkt der letzten Regeneration von Hand setzen, zum Beispiel vom Display der Anlage. Bestimmt „Nächste Regeneration spätestens“ und „Regeneration überfällig“. Zählt keine Regeneration (ab 1.2.0) |
-| **Regenerationen seit Nachfüllen korrigieren** | Zahl (Konfiguration) | Bekannte Regenerationen seit dem letzten Füllen bis voll. Der Salzbestand wird daraus berechnet: Behältergröße − Anzahl × Salzverbrauch pro Regeneration (ab 1.2.0) |
+| **Regenerationen seit Nachfüllen korrigieren** | Zahl (Konfiguration) | Bekannte Regenerationen seit dem letzten Füllen bis voll. Der Salzbestand ändert sich relativ: um (bisherige − neue Anzahl) × Salzverbrauch pro Regeneration, begrenzt auf 0 bis Behältergröße. Derselbe Wert noch einmal ändert nichts (ab 1.2.0, relativ seit 1.2.1) |
 
 ## Tasten
 
@@ -42,7 +42,7 @@ Beide Tasten setzen „Letztes Nachfüllen“ auf den aktuellen Zeitpunkt, lösc
 
 ## Dienste (Aktionen)
 
-Zu finden unter *Entwicklerwerkzeuge → Aktionen* und in Automationen. Sind **mehrere Anlagen** eingerichtet, muss zusätzlich `config_entry` angegeben werden. Bei genau einer Anlage ist das nicht nötig.
+Zu finden unter *Entwicklerwerkzeuge → Aktionen* und in Automationen. Fehlermeldungen der Dienste erscheinen in der Sprache der Oberfläche (Deutsch oder Englisch). Sind **mehrere Anlagen** eingerichtet, muss zusätzlich `config_entry` angegeben werden. Bei genau einer Anlage ist das nicht nötig.
 
 ### `water_softener_refill_sensor.refill`: Nachfüllen bestätigen
 
@@ -50,7 +50,7 @@ Zu finden unter *Entwicklerwerkzeuge → Aktionen* und in Automationen. Sind **m
 |---|---|---|
 | `kg` | ja | Nachgefüllte Menge in kg, größer als 0. Wird zum Bestand addiert, höchstens bis zur Behältergröße |
 
-Ohne `kg` oder mit 0 gibt es eine Fehlermeldung, und es ändert sich nichts.
+Ohne `kg` oder mit 0 gibt es eine Fehlermeldung, und es ändert sich nichts. In der Oberfläche ist die kleinste wählbare Menge 0,01 kg (bis 1.2.0: 0,5 kg).
 
 ### `water_softener_refill_sensor.set_salt_stock`: Bestand setzen
 
@@ -58,15 +58,16 @@ Ohne `kg` oder mit 0 gibt es eine Fehlermeldung, und es ändert sich nichts.
 |---|---|---|
 | `kg` | ja | Neuer Bestand in kg, mindestens 0. Wird auf die Behältergröße begrenzt |
 
-Ändert nur den Bestand, **nicht** die Zähler und nicht „Letztes Nachfüllen“.
+Ändert nur den Bestand, **nicht** die Zähler und nicht „Letztes Nachfüllen“. „Regenerationen seit Nachfüllen“ bleibt unverändert; beide Werte sind unabhängig.
 
 ### `water_softener_refill_sensor.add_regeneration`: Regeneration nachtragen
 
 | Feld | Pflicht | Beschreibung |
 |---|---|---|
 | `count` | nein | Anzahl, 1 bis 100, Standard 1 |
+| `datetime` | nein | Zeitpunkt, an dem die Regeneration stattfand, nicht in der Zukunft. Ohne Zeitzone gilt Ortszeit. Standard: jetzt (ab 1.2.1) |
 
-Erhöht beide Zähler, zieht je Regeneration den Salzverbrauch ab und setzt „Letzte Regeneration“ auf den aktuellen Zeitpunkt.
+Erhöht beide Zähler, zieht je Regeneration den Salzverbrauch ab und setzt „Letzte Regeneration“ auf den angegebenen Zeitpunkt, ohne Angabe auf den aktuellen. Ein Zeitpunkt, der älter ist als die bisherige letzte Regeneration, verschiebt diese nicht zurück, steht aber im Verlauf (`history`).
 
 ### `water_softener_refill_sensor.set_last_regeneration`: Letzte Regeneration setzen (ab 1.2.0)
 
@@ -82,7 +83,7 @@ Zähler und Salzbestand bleiben unverändert.
 |---|---|---|
 | `count` | ja | Anzahl, 0 bis 1000 |
 
-Der Salzbestand wird neu berechnet (Behältergröße − Anzahl × Verbrauch). Der Gesamtzähler wird bei Bedarf auf mindestens `count` angehoben.
+Der Salzbestand ändert sich relativ: um (bisherige Anzahl − `count`) × Verbrauch, begrenzt auf 0 bis Behältergröße (seit 1.2.1; vorher wurde er absolut aus der Behältergröße berechnet). Der Gesamtzähler wird bei Bedarf auf mindestens `count` angehoben.
 
 ## Einstellungen
 
@@ -94,5 +95,6 @@ Siehe [Installation und Einrichtung](Installation-und-Einrichtung#einrichtung). 
 |---|---|---|
 | Salz nachfüllen | `water_softener_refill_sensor_<Eintrags-ID>_low_salt` | Deutsch oder Englisch nach der Home-Assistant-Sprache |
 | Regeneration überfällig | `water_softener_refill_sensor_<Eintrags-ID>_overdue` | wie oben |
+| Einheit des Wasserzählers unbekannt (ab 1.2.1) | `water_softener_refill_sensor_<Eintrags-ID>_unit` | wie oben |
 
-Mit der Kennung lässt sich eine Meldung in Automationen gezielt über `persistent_notification.dismiss` entfernen. Normalerweise ist das nicht nötig, die Integration räumt selbst auf.
+Mit der Kennung lässt sich eine Meldung in Automationen gezielt über `persistent_notification.dismiss` entfernen. Normalerweise ist das nicht nötig, die Integration räumt selbst auf: Beim Entladen und Deaktivieren verschwinden die Meldungen, beim Laden werden sie bei Bedarf neu angelegt.

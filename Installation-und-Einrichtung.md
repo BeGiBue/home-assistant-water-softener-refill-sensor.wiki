@@ -3,7 +3,8 @@
 ## Was du brauchst
 
 - **Home Assistant 2024.12 oder neuer.**
-- **Einen Wasserzähler in Home Assistant**, und zwar einen Sensor mit dem **kumulierten Zählerstand** (er zählt nur aufwärts) in **Litern oder Kubikmetern**. Das ist derselbe Sensortyp, den das Energie-Dashboard für Wasser verwendet.
+- **Einen Wasserzähler in Home Assistant**, und zwar einen Sensor mit dem **kumulierten Zählerstand** (er zählt nur aufwärts) in einer **Volumeneinheit** (zum Beispiel L, mL, m³, gal, ft³, CCF). Das ist derselbe Sensortyp, den das Energie-Dashboard für Wasser verwendet.
+- **Der Sensor muss eine Einheit haben.** Ohne bekannte Einheit zählt die Integration nichts (ab Version 1.2.1) und zeigt die Meldung „Einheit des Wasserzählers unbekannt“. Nachsehen kannst du das unter *Entwicklerwerkzeuge → Zustände*: Dort steht beim Sensor das Attribut `unit_of_measurement`. Fehlt es, setzt du die Einheit am Sensor (zum Beispiel in dessen Konfiguration oder über eine Vorlage).
 - **Der Zähler muss die Anlage „sehen“**: Er sitzt im Wasserweg vor oder hinter der Enthärtungsanlage, sodass der Spülverbrauch der Regeneration durch ihn läuft. Ein Zähler, der nur einen anderen Teil des Hauses misst, funktioniert nicht.
 - **Der Zähler muss seinen Stand laufend melden**, nicht nur einmal pro Stunde. Sonst landet der gesamte Verbrauch einer Stunde in einem einzigen Wert, und die Erkennung wird ungenau (siehe [Fehlersuche und Grenzen](Fehlersuche-und-Grenzen)).
 
@@ -53,9 +54,13 @@ Schätzen reicht für den Anfang. Du kannst den Bestand später jederzeit mit de
 Richtest du die Integration ein, während die Anlage schon einige Regenerationen hinter sich hat, trägst du den Zustand nach der Einrichtung am Gerät von Hand ein:
 
 1. **Letzte Regeneration korrigieren**: Datum und Uhrzeit der letzten Regeneration, zum Beispiel vom Display der Anlage. Damit stimmt die 7-Tage-Frist („Nächste Regeneration spätestens“).
-2. **Regenerationen seit Nachfüllen korrigieren**: Anzahl der Regenerationen seit der Behälter zuletzt voll war. Der Salzbestand wird daraus berechnet (Behältergröße − Anzahl × Verbrauch). Das ist genauer als eine Schätzung in kg, wenn du die Anzahl vom Display ablesen kannst.
+2. **Regenerationen seit Nachfüllen korrigieren**: Anzahl der Regenerationen seit der Behälter zuletzt voll war. Der Salzbestand ändert sich dabei um (bisherige − neue Anzahl) × Verbrauch. Direkt nach der Einrichtung mit vollem Behälter ergibt das Behältergröße − Anzahl × Verbrauch. Das ist genauer als eine Schätzung in kg, wenn du die Anzahl vom Display ablesen kannst. Hast du einen Anfangsbestand eingetragen, der nicht „voll“ ist, gilt die Formel nicht mehr absolut; dann stellst du den Bestand mit `set_salt_stock` ein.
 
 Beide Eingaben sind im Gerät als Konfiguration eingeordnet. Es gibt sie auch als Dienste (`set_last_regeneration`, `set_regenerations_since_refill`).
+
+### Zeitfenster und Uhr der Anlage
+
+Trage als Zeitfenster die Zeit ein, zu der die Anlage **nach ihrer eigenen Uhr** regeneriert (bei der Aqmos R2D2-32 meist 2 bis 3 Uhr). Die Uhr der Anlage stellt sich nicht selbst auf Sommer- oder Winterzeit um. Stelle sie deshalb jeweils **nach** der Umstellungsnacht (am Sonntag nach 03:00 Uhr) von Hand um. Warum das wichtig ist, steht unter [Funktionsweise](Funktionsweise#die-nächte-der-zeitumstellung).
 
 ### Warum 45 Liter?
 
@@ -87,4 +92,4 @@ Wird die **Behältergröße verkleinert**, wird der Bestand auf die neue Größe
 
 ## Entfernen
 
-Beim Löschen des Eintrags werden die gespeicherten Daten (Zähler, Bestand) und beide Meldungen entfernt. Eine spätere Neueinrichtung beginnt wieder bei null.
+Beim Löschen des Eintrags werden die gespeicherten Daten (Zähler, Bestand) und alle Meldungen entfernt. Beim bloßen Entladen oder Deaktivieren werden die Meldungen ebenfalls entfernt und beim nächsten Laden bei Bedarf neu angelegt. Eine spätere Neueinrichtung beginnt wieder bei null.

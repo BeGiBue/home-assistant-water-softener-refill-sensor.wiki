@@ -33,7 +33,7 @@ flowchart LR
 
 **Der Schwellwert.** Du legst fest, ab wie viel Wasser es eine Regeneration war (Standard: 45 Liter). Entscheidend ist: Es muss **mehr als** der Schwellwert sein, nicht „mindestens“. Die Anlage verbraucht 52–53 Liter, der Schwellwert liegt mit 45 Litern deutlich darunter. Ein paar Liter Spülung der Toilette in der Nacht (typisch 6–9 Liter) bleiben darunter und lösen nichts aus.
 
-**Die Auswertung.** Eine Minute nach Ende des Fensters (also um 3:01 Uhr) wird zusammengezählt. Die eine Minute Nachlauf sorgt dafür, dass auch späte Zählerwerte noch ins Fenster fallen.
+**Die Auswertung.** Eine Minute nach Ende des Fensters (also um 3:01 Uhr) wird zusammengezählt. Die eine Minute Nachlauf sorgt dafür, dass auch späte Zählerwerte noch ins Fenster fallen: Ein Wert, der um 03:00:45 eintrifft, zählt noch mit, einer um 03:01:00 nicht mehr.
 
 ### Beispiel einer Nacht
 
@@ -54,7 +54,22 @@ Hätte nur jemand nachts 20 Liter Wasser gezapft, läge die Summe bei 20, und es
 
 ### Was ist mit dem Zählerstand selbst?
 
-Die Integration braucht den **kumulierten Zählerstand** (der nur steigt), nicht den Durchfluss. Sie rechnet selbst aus, wie viel zwischen zwei Meldungen dazugekommen ist. Zählerstände in Litern oder Kubikmetern werden verstanden.
+Die Integration braucht den **kumulierten Zählerstand** (der nur steigt), nicht den Durchfluss. Sie rechnet selbst aus, wie viel zwischen zwei Meldungen dazugekommen ist. Der Zähler muss eine **Volumeneinheit** haben. Verstanden werden die Einheiten von Home Assistant, zum Beispiel Liter, Milliliter, Kubikmeter, Gallonen, Kubikfuß und CCF. Meldet der Zähler keine oder eine unbekannte Einheit, wird **nichts gezählt** und eine Meldung „Einheit des Wasserzählers unbekannt“ erscheint. Das ist Absicht: Früher (bis 1.2.0) wurde eine fehlende Einheit stillschweigend als Liter gewertet, und ein Kubikmeterzähler hätte dann tausendfach zu wenig gezeigt.
+
+### Die Nächte der Zeitumstellung
+
+Das Zeitfenster wird in **echter Zeit** gerechnet: Es beginnt zur eingestellten Ortszeit und dauert die eingestellten Stunden. Das ist wichtig, weil die Uhr der Anlage (Aqmos) sich **nicht selbst umstellt**. Du stellst sie von Hand um, in der Praxis nach der Umstellungsnacht. In dieser Nacht läuft die Anlage also noch auf der alten Zeit, und das Fenster ist so gelegt, dass es genau dazu passt. Beispiel mit dem Standardfenster 2 bis 3 Uhr:
+
+| Nacht | Fenster in Home Assistant | Uhr der Anlage in dieser Nacht |
+|---|---|---|
+| **Oktober** (zurück auf Winterzeit, zum Beispiel 25.10.2026) | 02:00 Sommerzeit bis 02:00 Winterzeit, also die **erste** der beiden 02-Uhr-Stunden | steht noch auf Sommerzeit, 02:00 bis 03:00 |
+| **März** (vor auf Sommerzeit, zum Beispiel 28.03.2027) | 03:00 bis 04:00 Sommerzeit (02:00 gibt es in dieser Nacht nicht) | steht noch auf Winterzeit, 02:00 bis 03:00 |
+
+Dazu kommt wie immer eine Minute Nachlauf bis zur Auswertung. In allen anderen Nächten ändert sich nichts.
+
+**Wichtig:** Stelle die Uhr der Anlage erst **nach** der Umstellungsnacht um, am besten am Sonntag nach 03:00 Uhr. Stellst du sie schon am Samstagabend um, regeneriert sie in dieser Nacht zu einer anderen Zeit, die außerhalb des Fensters liegt, und die Regeneration wird möglicherweise nicht erkannt. Dann trägst du sie mit `add_regeneration` nach.
+
+Bis Version 1.2.0 war das anders und fehlerhaft: Im März war das Fenster nur eine Minute lang, und im Oktober wurde die doppelte Stunde zweimal erfasst.
 
 ## 2. Den Salzbestand rechnen
 
@@ -108,10 +123,12 @@ Die Anlage regeneriert **spätestens 7 Tage nach der letzten Regeneration**, auc
 
 Die Integration nutzt das als Kontrolle:
 
-- Der Sensor **„Nächste Regeneration spätestens“** zeigt, bis wann die nächste fällig ist (7 Tage nach der letzten Regeneration, zu Beginn des Zeitfensters).
-- Ist dieser Tag vorbei und **wurde keine Regeneration erkannt**, geht der Binärsensor **„Regeneration überfällig“** an, und eine Meldung erscheint.
+- Der Sensor **„Nächste Regeneration spätestens“** zeigt, bis wann die nächste fällig ist: Gerechnet wird vom **Kalendertag** der letzten Regeneration plus 7 Tage, zu Beginn des Zeitfensters.
+- Ist am **Fälligkeitstag** das Zeitfenster ausgewertet (um 03:01 Uhr) und **wurde keine Regeneration erkannt**, geht der Binärsensor **„Regeneration überfällig“** an, und eine Meldung erscheint. Die Meldung nennt den Fälligkeitstag.
 
-Mögliche Gründe für „überfällig“: Der Wasserzähler war in der Nacht nicht verfügbar, die Zählerwerte kamen nicht rechtzeitig an, oder die Anlage hat ein Problem. Hat die Anlage tatsächlich regeneriert, trägst du die Regeneration mit dem Dienst `add_regeneration` nach. Die Integration zählt sie **nicht von selbst** nach, weil sie nicht wissen kann, ob die Anlage wirklich lief.
+**Beispiel:** Letzte Regeneration am 1. Oktober um 23:30 Uhr. Fälligkeitstag ist der 8. Oktober. Überfällig wird es am 8. Oktober um 03:01 Uhr, also nach knapp sechseinhalb Tagen. Das ist gewollt, denn die Regel hängt am Kalendertag und nicht an 7 × 24 Stunden.
+
+Mögliche Gründe für „überfällig“: Der Wasserzähler war in der Nacht nicht verfügbar, die Zählerwerte kamen nicht rechtzeitig an, oder die Anlage hat ein Problem. Hat die Anlage tatsächlich regeneriert, trägst du die Regeneration mit dem Dienst `add_regeneration` nach, auf Wunsch mit dem Zeitpunkt, an dem sie stattfand (ab 1.2.1). Die Integration zählt sie **nicht von selbst** nach, weil sie nicht wissen kann, ob die Anlage wirklich lief.
 
 Rechnerisch heißt die Hygiene-Regel: Auch bei sehr wenig Verbrauch fällt mindestens eine Regeneration pro Woche an. Ein voller Behälter reicht dann etwa **19 Wochen**.
 
@@ -120,6 +137,8 @@ Rechnerisch heißt die Hygiene-Regel: Auch bei sehr wenig Verbrauch fällt minde
 | Situation | Verhalten |
 |---|---|
 | **Home Assistant wird neu gestartet** | Zähler und Bestand bleiben erhalten. War ein Zeitfenster inzwischen zu Ende, wird es nachträglich ausgewertet. Nach dem Start wird nur ein neuer Bezugswert gesetzt; was der Zähler währenddessen zählte, geht nicht ins Fenster ein. |
+| **Wasserzähler meldet keine oder eine unbekannte Einheit** (ab 1.2.1) | Der Zählerstand wird nicht gezählt, eine Meldung „Einheit des Wasserzählers unbekannt“ erscheint. Sobald wieder ein Wert mit bekannter Einheit kommt, verschwindet die Meldung, und dieser Wert ist nur der neue Bezugswert. |
+| **Die Einheit des Zählers wechselt** (zum Beispiel von m³ auf L) | Es wird nur ein neuer Bezugswert gesetzt, der Sprung wird nicht gezählt. |
 | **Wasserzähler „nicht verfügbar“** | Danach wird nur ein neuer Bezugswert gesetzt. Der Verbrauch dazwischen wird bewusst **nicht** gezählt, damit keine falschen Regenerationen entstehen. |
 | **Zähler zurückgesetzt oder getauscht** (Stand sinkt) | Der negative Sprung wird ignoriert. |
 | **Im Fenster kommt gar kein Zählerwert** | Das Fenster wird mit 0 Litern abgeschlossen: keine Regeneration. |
@@ -131,9 +150,11 @@ Rechnerisch heißt die Hygiene-Regel: Auch bei sehr wenig Verbrauch fällt minde
 Die Integration kennt nur, was sie selbst beobachtet hat. Richtest du sie **mitten in einer Füllung** ein, fehlt ihr die Vorgeschichte: Wann hat die Anlage zuletzt regeneriert? Wie oft seit dem letzten Füllen? Beides kannst du von Hand eintragen:
 
 - **Letzte Regeneration korrigieren**: der Zeitpunkt der letzten Regeneration, zum Beispiel vom Display der Anlage. Er bestimmt „Nächste Regeneration spätestens“ und „Regeneration überfällig“. Es wird dabei **keine** Regeneration gezählt, Zähler und Salzbestand bleiben unverändert. Der Zeitpunkt darf nicht in der Zukunft liegen.
-- **Regenerationen seit Nachfüllen korrigieren**: wie viele Regenerationen seit dem letzten Füllen bis voll vergangen sind. Daraus wird der Salzbestand **neu berechnet**: Behältergröße − Anzahl × Salzverbrauch pro Regeneration. Der Gesamtzähler wird bei Bedarf auf mindestens diese Anzahl angehoben.
+- **Regenerationen seit Nachfüllen korrigieren**: wie viele Regenerationen seit dem letzten Füllen bis voll vergangen sind. Der Salzbestand ändert sich dabei **relativ** (so seit 1.2.1): um (bisherige Anzahl − neue Anzahl) × Salzverbrauch pro Regeneration, begrenzt auf 0 bis Behältergröße. Der Gesamtzähler wird bei Bedarf auf mindestens diese Anzahl angehoben.
 
-**Beispiel:** Behälter 25 kg, 1,28 kg je Regeneration. Die Anlage hat seit dem letzten Füllen 12 Mal regeneriert. Du trägst 12 ein. Bestand: 25 − 12 × 1,28 = **9,64 kg**, Restbestand 7. Die Warnung steht damit schon im Blick, und du siehst früh, wann nachzufüllen ist.
+**Beispiel:** Behälter 25 kg, 1,28 kg je Regeneration. Die Anlage hat seit dem letzten Füllen 12 Mal regeneriert. Du trägst 12 ein. Die Integration war frisch eingerichtet (Behälter voll, Zähler 0), die Anzahl sinkt also von 0 auf 12 und der Bestand um 12 × 1,28 kg. Bestand: 25 − 15,36 = **9,64 kg**, Restbestand 7. Die Warnung steht damit schon im Blick, und du siehst früh, wann nachzufüllen ist.
+
+**Warum relativ?** Weil sonst eine Korrektur Nachfüllungen wieder zunichtemachen würde. Beispiel: Zähler 16, Bestand 4,52 kg. Du füllst 20 kg nach (Bestand 24,52 kg; der Behälter ist nicht voll, der Zähler bleibt bei 16). Trägst du jetzt noch einmal 16 ein, ändert sich nichts. Korrigierst du auf 15, steigt der Bestand um 1,28 kg auf rechnerisch 25,80 kg und wird auf **25 kg** begrenzt. Hast du die Integration dagegen mit einem **anderen Anfangsbestand als voll** eingerichtet, ergibt „Behältergröße − Anzahl × Verbrauch“ nicht mehr den Bestand, denn gerechnet wird ab dem aktuellen Wert. Den Bestand stellst du dann mit `set_salt_stock` richtig; der Zähler bleibt dabei unverändert.
 
 Beides gibt es als Eingabefelder am Gerät und als Dienste (siehe [Entitäten und Dienste](Entitaeten-und-Dienste)).
 
@@ -142,3 +163,5 @@ Beides gibt es als Eingabefelder am Gerät und als Dienste (siehe [Entitäten un
 - Die Erkennung ist eine **Näherung** über den Wasserverbrauch. Verbraucht nachts jemand viel Wasser im Zeitfenster, kann das fälschlich als Regeneration zählen. Mehr dazu unter [Fehlersuche und Grenzen](Fehlersuche-und-Grenzen).
 - Der Salzverbrauch pro Regeneration gilt als **konstant**.
 - Das Zeitfenster darf **nicht über Mitternacht** gehen.
+- In den **Nächten der Zeitumstellung** passt das Fenster nur, wenn die Uhr der Anlage erst danach umgestellt wird (siehe oben).
+- Der Wasserzähler braucht eine **Volumeneinheit**. Ohne sie zählt die Integration nicht.

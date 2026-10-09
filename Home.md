@@ -15,6 +15,7 @@ Dafür braucht sie nur einen **Wasserzähler** in Home Assistant. Die Anlage sel
 - Jede Regeneration verbraucht eine bekannte Menge Salz (hier 1,28 kg). Daraus rechnet die Integration den **Salzbestand**.
 - Wird der Vorrat knapp (Standard: reicht nur noch für 3 Regenerationen), erscheint eine **Meldung in Home Assistant**. Sie bleibt, bis du **die nachgefüllte Menge in kg bestätigst**.
 - Startest du **mitten in einer Füllung**, trägst du den Zustand von Hand ein: die letzte Regeneration (vom Display der Anlage) und die Regenerationen seit dem Nachfüllen (ab Version 1.2.0).
+- Der Wasserzähler braucht eine **Volumeneinheit** (L, m³, gal …). Ohne bekannte Einheit zählt die Integration nichts und meldet das (ab Version 1.2.1).
 - Zusätzlich kennt sie die **Hygiene-Regel** der Anlage: Spätestens 7 Tage nach der letzten Regeneration regeneriert sie auch ohne Verbrauch. Bleibt das aus, meldet die Integration „Regeneration überfällig“.
 
 ## Wegweiser
@@ -31,9 +32,9 @@ Dafür braucht sie nur einen **Wasserzähler** in Home Assistant. Die Anlage sel
 
 ## Stand
 
-- Aktuelle Version: **1.2.0**, Mindestversion Home Assistant **2024.12**.
+- Aktuelle Version: **1.2.1**, Mindestversion Home Assistant **2024.12**.
 - Das Änderungsprotokoll steht in der Datei [CHANGELOG.md](https://github.com/BeGiBue/water-softener-refill-sensor/blob/main/CHANGELOG.md).
-- **Ehrlicher Hinweis:** Die Berechnung ist ausführlich getestet. Laut Änderungsprotokoll wurden Einrichtung, Optionen, Entitäten, Tasten und Dienste ab Version 1.1.1 mit einem echten Home Assistant (2026.2) geprüft. Wie zuverlässig die Erkennung über den Wasserzähler im Alltag arbeitet, zeigt sich erst über mehrere Nächte. Fehler bitte als [Issue](https://github.com/BeGiBue/water-softener-refill-sensor/issues) melden, am besten mit den Zeilen aus dem Protokoll.
+- **Ehrlicher Hinweis:** Die Berechnung ist ausführlich getestet. Seit Version 1.2.1 laufen Tests mit einem echten Home Assistant (2024.12 und 2026.2) bei jeder Änderung in der automatischen Prüfung des Repositorys, auch für die Nächte der Zeitumstellung. Im Alltagsbetrieb wurde die erste Regeneration erkannt. Wie zuverlässig die Erkennung über den Wasserzähler auf Dauer arbeitet, zeigt sich erst über mehrere Nächte. Fehler bitte als [Issue](https://github.com/BeGiBue/water-softener-refill-sensor/issues) melden, am besten mit den Zeilen aus dem Protokoll.
 
 ## Verwandt
 
