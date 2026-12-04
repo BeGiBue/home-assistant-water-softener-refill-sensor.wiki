@@ -1,43 +1,43 @@
 # Bedienung im Alltag
 
-Nach der Einrichtung läuft die Zählung von selbst. Du musst nur eingreifen, wenn **Salz nachgefüllt** wird oder wenn die Rechnung **von der Wirklichkeit abweicht**.
+Nach der Einrichtung läuft die Zählung von selbst. Eingreifen musst du nur, wenn du Salz nachfüllst oder die Rechnung von der Wirklichkeit abweicht.
 
 ## Salz nachfüllen
 
-Die Integration meldet sich, wenn das Salz nur noch für wenige Regenerationen reicht (Standard: 3). Dann:
+Die Integration meldet sich, wenn das Salz nur noch für wenige Regenerationen reicht (Standard 3). Dann gehst du so vor:
 
-1. **Salz in den Behälter füllen.** Notiere dir, wie viel Kilogramm es waren (Sackgewicht).
-2. In Home Assistant das Gerät öffnen und bei **„Nachgefüllte Salzmenge“** die Menge in kg eintragen, zum Beispiel `20`.
-3. Die Taste **„Salz nachgefüllt“** drücken.
+1. Salz in den Behälter füllen und notieren, wie viele Kilogramm es waren.
+2. In Home Assistant das Gerät öffnen und bei „Nachgefüllte Salzmenge“ die Menge in kg eintragen, zum Beispiel `10`.
+3. Die Taste „Salz nachgefüllt“ drücken.
 
-Danach ist die Menge zum Bestand addiert, die Eingabe springt wieder auf 0, und die Meldung verschwindet, sobald der Bestand über der Warnschwelle liegt.
+Die Menge wird zum Bestand addiert, und die Eingabe springt zurück auf 0. Die Meldung verschwindet, sobald der Bestand über der Warnschwelle liegt.
 
 ### Wenn nicht der ganze Sack hineinpasst
 
-Das ist bei dieser Anlage der Normalfall: Der Sack (25 kg) passt oft nicht komplett hinein, weil noch Restsalz im Behälter liegt. Das ist kein Problem:
+Bei dieser Anlage ist das der Normalfall. Ein 25-kg-Sack passt oft nicht komplett hinein, weil noch Restsalz im Behälter liegt. So gehst du vor:
 
-1. Füll so viel ein, wie hineinpasst, und trage diese Menge ein (zum Beispiel 20 kg). Taste drücken.
-2. Später, wenn wieder Platz ist, füllst du den Rest nach, trägst wieder die Menge ein (zum Beispiel 5 kg) und drückst die Taste erneut.
+1. Einfüllen, was hineinpasst, und diese Menge eintragen (zum Beispiel 10 kg). Taste drücken.
+2. Später den Rest nachfüllen, wieder die Menge eintragen (zum Beispiel 3 kg) und die Taste erneut drücken.
 
-Jede Menge wird **addiert**. Mehr als die Behältergröße kann der Bestand nie werden. Ist ein Rest über, wird er einfach abgeschnitten (im Protokoll steht dann ein Hinweis).
+Jede Menge wird addiert. Mehr als die Behältergröße kann der Bestand nie werden. Ein Überschuss wird abgeschnitten, und im Protokoll steht dann ein Hinweis.
 
-Der Zähler **„Regenerationen seit Nachfüllen“** springt erst auf 0, wenn der Behälter nach dem Nachfüllen **voll** ist.
+Der Zähler „Regenerationen seit Nachfüllen“ springt erst auf 0, wenn der Behälter nach dem Nachfüllen voll ist.
 
 ### Wenn der Behälter ganz voll ist
 
-Hast du den Behälter bis oben gefüllt, nimmst du die Taste **„Behälter voll“**. Sie setzt den Bestand auf die Behältergröße und braucht **keine Mengeneingabe**. Das ist der schnellste Weg, wenn du nicht rechnen willst.
+Hast du den Behälter bis oben gefüllt, nimmst du die Taste „Behälter voll“. Sie setzt den Bestand ohne Mengeneingabe auf die Behältergröße. Das ist der schnellste Weg, wenn du nicht rechnen willst.
 
 ### Warum muss man eine Menge angeben?
 
-Damit der Bestand stimmt, auch wenn man in mehreren Schritten nachfüllt, und damit niemand die Warnung „wegklickt“, ohne wirklich Salz nachgefüllt zu haben. Die Taste „Salz nachgefüllt“ tut bei Menge 0 deshalb nichts und zeigt eine Fehlermeldung.
+Damit der Bestand auch beim Nachfüllen in mehreren Schritten stimmt. Außerdem kann so niemand die Warnung wegklicken, ohne wirklich Salz nachzufüllen. Die Taste „Salz nachgefüllt“ tut deshalb bei Menge 0 nichts und zeigt eine Fehlermeldung.
 
 ### Die Meldung bleibt, obwohl ich nachgefüllt habe
 
-Dann war die Menge zu klein: Der Restbestand liegt nach dem Nachfüllen immer noch **bei oder unter der Warnschwelle**. Beispiel mit den Standardwerten (1,28 kg je Regeneration, Warnschwelle 3): Bei 1,5 kg Bestand (Restbestand 1) bringt ein Nachfüllen von 3 kg nur 4,5 kg (Restbestand 3). Das ist noch nicht genug, die Meldung bleibt und zeigt den neuen Stand. Mit weiteren 2 kg (6,5 kg, Restbestand 5) verschwindet sie. Prüfe im Zweifel den Sensor **Restbestand Regenerationen**.
+Dann war die Menge zu klein, und der Restbestand liegt immer noch bei oder unter der Warnschwelle. Beispiel mit den Standardwerten (1,28 kg je Regeneration, Warnschwelle 3): Bei 1,5 kg Bestand (Restbestand 1) bringt ein Nachfüllen von 3 kg nur 4,5 kg (Restbestand 3). Das reicht nicht, die Meldung bleibt mit dem neuen Stand. Nach weiteren 2 kg (6,5 kg, Restbestand 5) verschwindet sie. Im Zweifel hilft ein Blick auf den Sensor „Restbestand Regenerationen“.
 
 ## Der Bestand stimmt nicht mehr
 
-Mit der Zeit kann die Rechnung von der Wirklichkeit abweichen (zum Beispiel weil eine Regeneration nicht erkannt wurde). Schau dann in den Behälter und stelle den Bestand ein:
+Mit der Zeit kann die Rechnung von der Wirklichkeit abweichen, zum Beispiel wenn eine Regeneration nicht erkannt wurde. Dann schaust du in den Behälter und stellst den Bestand ein:
 
 ```yaml
 action: water_softener_refill_sensor.set_salt_stock
@@ -45,11 +45,11 @@ data:
   kg: 12
 ```
 
-Alternativ in *Entwicklerwerkzeuge → Aktionen* die Aktion **„Salzbestand setzen“** auswählen. Der Zähler „Regenerationen seit Nachfüllen“ bleibt dabei unverändert; beide Werte sind voneinander unabhängig.
+Alternativ wählst du in *Entwicklerwerkzeuge → Aktionen* die Aktion „Salzbestand setzen“. Der Zähler „Regenerationen seit Nachfüllen“ bleibt dabei unverändert. Beide Werte sind voneinander unabhängig.
 
 ## Eine Regeneration wurde nicht erkannt
 
-Hat die Anlage regeneriert, die Integration aber nicht (zum Beispiel weil der Wasserzähler ausgefallen war), trägst du sie nach:
+Hat die Anlage regeneriert und die Integration hat es nicht bemerkt (zum Beispiel bei ausgefallenem Wasserzähler), trägst du die Regeneration nach:
 
 ```yaml
 action: water_softener_refill_sensor.add_regeneration
@@ -57,9 +57,9 @@ data:
   count: 1
 ```
 
-Das erhöht beide Zähler und zieht Salz ab. „Letzte Regeneration“ wird auf **jetzt** gesetzt. Damit beginnt auch die 7-Tage-Frist neu, und die Meldung „Regeneration überfällig“ verschwindet.
+Das erhöht beide Zähler und zieht Salz ab. „Letzte Regeneration“ springt auf den aktuellen Zeitpunkt. Damit beginnt die 7-Tage-Frist neu, und die Meldung „Regeneration überfällig“ verschwindet.
 
-Weißt du, wann die Anlage tatsächlich regeneriert hat, gibst du den Zeitpunkt mit an (ab 1.2.1). Das ist wichtig für die 7-Tage-Frist: Sie richtet sich nach dem Tag der Regeneration und nicht nach dem Tag, an dem du sie nachträgst.
+Weißt du, wann die Anlage tatsächlich regeneriert hat, gibst du den Zeitpunkt mit an. Das ist wichtig für die 7-Tage-Frist. Sie richtet sich nach dem Tag der Regeneration und nicht nach dem Tag des Nachtragens.
 
 ```yaml
 action: water_softener_refill_sensor.add_regeneration
@@ -68,13 +68,13 @@ data:
   datetime: "2026-10-04 02:40:00"
 ```
 
-Der Zeitpunkt darf nicht in der Zukunft liegen, ohne Zeitzone gilt Ortszeit. Trägst du einen Zeitpunkt nach, der **älter** ist als die bisherige letzte Regeneration, wird er gezählt und im Verlauf vermerkt, „Letzte Regeneration“ wandert aber nicht zurück.
+Der Zeitpunkt darf nicht in der Zukunft liegen. Ohne Zeitzone gilt die Ortszeit. Ist der Zeitpunkt älter als die bisherige letzte Regeneration, zählt die Integration ihn und vermerkt ihn im Verlauf. „Letzte Regeneration“ wandert dabei nicht zurück.
 
-Umgekehrt: Wurde fälschlich eine Regeneration gezählt, stellst du den Salzbestand mit `set_salt_stock` richtig. Den Zähler „Regenerationen seit Nachfüllen“ kannst du mit `set_regenerations_since_refill` einstellen (siehe unten). Der Gesamtzähler lässt sich nicht zurückdrehen.
+Wurde umgekehrt fälschlich eine Regeneration gezählt, stellst du den Salzbestand mit `set_salt_stock` richtig. Den Zähler „Regenerationen seit Nachfüllen“ stellst du mit `set_regenerations_since_refill` ein (siehe unten). Der Gesamtzähler lässt sich nicht zurückdrehen.
 
 ## Zustand von Hand eintragen
 
-Seit Version 1.2.0 kannst du den Zustand korrigieren oder beim Einrichten mitten in einer Füllung vorgeben. Das geht über zwei Eingabefelder am Gerät („Letzte Regeneration korrigieren“, „Regenerationen seit Nachfüllen korrigieren“) oder über Dienste.
+Den Zustand kannst du korrigieren oder beim Einrichten mitten in einer Füllung vorgeben. Dafür gibt es zwei Eingabefelder am Gerät („Letzte Regeneration korrigieren“ und „Regenerationen seit Nachfüllen korrigieren“) und die passenden Dienste.
 
 ### Letzte Regeneration
 
@@ -84,41 +84,40 @@ data:
   datetime: "2026-10-04 02:40:00"
 ```
 
-Setzt nur den Zeitpunkt. Er bestimmt „Nächste Regeneration spätestens“ und „Regeneration überfällig“. Zähler und Salzbestand bleiben unverändert, es wird keine Regeneration gezählt. Eine Angabe ohne Zeitzone gilt als Ortszeit. Ein Zeitpunkt in der Zukunft wird mit einer Fehlermeldung abgelehnt.
+Setzt nur den Zeitpunkt. Er bestimmt „Nächste Regeneration spätestens“ und „Regeneration überfällig“. Zähler und Salzbestand bleiben unverändert, und es zählt keine Regeneration. Den Verlauf passt die Integration an: Neuere Einträge entfallen, und gab es keinen neueren, ersetzt der Zeitpunkt den jüngsten Eintrag. Eine Angabe ohne Zeitzone gilt als Ortszeit. Einen Zeitpunkt in der Zukunft lehnt die Integration mit einer Fehlermeldung ab.
 
 ### Regenerationen seit Nachfüllen
 
 ```yaml
 action: water_softener_refill_sensor.set_regenerations_since_refill
 data:
-  count: 12
+  count: 8
 ```
 
-Setzt die Anzahl der Regenerationen seit dem letzten Füllen bis voll. Der Salzbestand ändert sich **relativ**: um (bisherige Anzahl − neue Anzahl) × Verbrauch pro Regeneration, begrenzt auf 0 bis Behältergröße. Direkt nach der Einrichtung mit vollem Behälter ergibt das Behältergröße − Anzahl × Verbrauch. Dieselbe Zahl noch einmal einzutragen ändert nichts, und Salz, das du zwischendurch nachgefüllt hast, bleibt erhalten. Der Gesamtzähler wird bei Bedarf auf mindestens diese Anzahl angehoben. Die Meldung „Salz nachfüllen“ wird sofort neu bewertet.
+Setzt die Anzahl der Regenerationen seit dem letzten Füllen bis voll. Der Salzbestand ändert sich relativ um (bisherige Anzahl − neue Anzahl) × Verbrauch pro Regeneration und bleibt zwischen 0 und der Behältergröße. Direkt nach der Einrichtung mit vollem Behälter ergibt das Behältergröße − Anzahl × Verbrauch. Dieselbe Zahl noch einmal einzutragen ändert nichts. Salz, das du zwischendurch nachgefüllt hast, bleibt erhalten. Der Gesamtzähler wird bei Bedarf auf mindestens diese Anzahl angehoben. Die Meldung „Salz nachfüllen“ wird sofort neu bewertet.
 
-## Zeitumstellung: die Uhr der Anlage
+## Zeitumstellung
 
-Die Uhr der Anlage stellt sich nicht selbst um. Zweimal im Jahr gilt deshalb:
+Was du zweimal im Jahr tun musst, hängt von der Einstellung „Uhr der Anlage“ ab:
 
-1. Warte die Umstellungsnacht ab. Die Integration erwartet in dieser Nacht, dass die Anlage noch auf der **alten** Zeit läuft.
-2. Stelle die Uhr der Anlage **am Sonntag nach 03:00 Uhr** auf die neue Zeit.
-3. Wurde sie schon vorher umgestellt und die Regeneration in dieser Nacht nicht erkannt, trägst du sie mit `add_regeneration` (mit `datetime`) nach.
+- Bleibt ganzjährig auf Winterzeit (Standard) oder bleibt ganzjährig auf Sommerzeit: Nichts. Die Integration verschiebt das Fenster in Ortszeit selbst.
+- Wird nach der Zeitumstellung von Hand umgestellt: Warte die Umstellungsnacht ab und stelle die Uhr der Anlage am Sonntag nach 03:00 Uhr auf die neue Zeit. In der Umstellungsnacht erwartet die Integration noch die alte Zeit. Hast du die Uhr schon vorher umgestellt und wurde die Regeneration nicht erkannt, trägst du sie mit `add_regeneration` (mit `datetime`) nach.
 
-Die Hintergründe stehen unter [Funktionsweise](Funktionsweise#die-nächte-der-zeitumstellung).
+Die Hintergründe stehen unter [Funktionsweise](Funktionsweise#die-uhr-der-anlage-und-die-zeitumstellung).
 
 ## Meldungen
 
 | Meldung | Wann | Wie sie verschwindet |
 |---|---|---|
-| **Salz nachfüllen** | Restbestand ≤ Warnschwelle | Nachfüllen mit Menge bestätigen, sodass der Restbestand wieder über der Schwelle liegt (oder „Behälter voll“) |
-| **Regeneration überfällig** | Am 7-Tage-Fälligkeitstag wurde nach der Auswertung keine Regeneration erkannt. Die Meldung nennt den Fälligkeitstag | Sobald wieder eine Regeneration gezählt wird (automatisch bei der nächsten erkannten oder per `add_regeneration`) |
-| **Einheit des Wasserzählers unbekannt** (ab 1.2.1) | Der Wasserzähler meldet keine oder keine bekannte Volumeneinheit. Solange das so ist, wird nichts gezählt | Sobald ein Wert mit bekannter Einheit kommt. Am Sensor eine Einheit einstellen oder einen anderen Wasserzähler wählen |
+| Salz nachfüllen | Restbestand ≤ Warnschwelle | Nachfüllen mit Menge bestätigen, bis der Restbestand wieder über der Schwelle liegt (oder „Behälter voll“) |
+| Regeneration überfällig | Am Fälligkeitstag der 7-Tage-Regel wurde bis zur Auswertung keine Regeneration erkannt. Die Meldung nennt den Fälligkeitstag | Sobald wieder eine Regeneration gezählt wird, erkannt oder mit `add_regeneration` nachgetragen |
+| Einheit des Wasserzählers unbekannt | Der Wasserzähler meldet keine oder keine bekannte Volumeneinheit. Solange das so ist, zählt die Integration nichts | Sobald ein Wert mit bekannter Einheit kommt. Dafür am Sensor eine Einheit einstellen oder einen anderen Wasserzähler wählen |
 
-Die Meldungen erscheinen in der **Glocke** der Seitenleiste. Nach einem Neustart von Home Assistant werden sie bei Bedarf automatisch neu angelegt. Beim Entladen oder Deaktivieren der Integration werden sie entfernt und beim Laden bei Bedarf neu angelegt. Die Sprache folgt der Home-Assistant-Sprache (Deutsch oder Englisch).
+Die Meldungen erscheinen in der Glocke der Seitenleiste. Nach einem Neustart von Home Assistant legt die Integration sie bei Bedarf neu an. Beim Entladen oder Deaktivieren entfernt sie die Meldungen. Die Sprache folgt Home Assistant: Deutsch bei deutscher Oberfläche, sonst Englisch. Datumsangaben stehen auf Deutsch als TT.MM.JJJJ und auf Englisch als JJJJ-MM-TT.
 
 ## Benachrichtigung aufs Handy
 
-Die Meldung in der Seitenleiste siehst du nur, wenn du Home Assistant öffnest. Für eine Nachricht aufs Handy nimmst du die Binärsensoren als Auslöser:
+Die Meldung in der Seitenleiste siehst du nur in Home Assistant selbst. Für eine Nachricht aufs Handy nimmst du die Binärsensoren als Auslöser:
 
 ```yaml
 automation:
@@ -134,7 +133,7 @@ automation:
           message: "Das Salz der Enthärtungsanlage reicht nur noch für wenige Regenerationen."
 ```
 
-Entitäts-ID und Notify-Dienst sind Beispiele. Home Assistant macht aus dem „ä“ im Namen ein „a“: Aus „Enthärtungsanlage“ wird `enthartungsanlage`. Die genauen Entitäts-IDs findest du unter *Einstellungen → Geräte & Dienste → Entitäten*, den Notify-Dienst unter *Entwicklerwerkzeuge → Aktionen*. Das Gleiche geht mit **„Regeneration überfällig“**.
+Entitäts-ID und Notify-Dienst sind Beispiele. Die Entitäts-IDs hängen vom Gerätenamen ab. Aus dem „ä“ in „Enthärtungsanlage“ macht Home Assistant ein „a“, also `enthartungsanlage`. Mit dem englischen Standardnamen heißen die IDs zum Beispiel `binary_sensor.water_softener_refill_salt`. Die genauen IDs findest du unter *Einstellungen → Geräte & Dienste → Entitäten*, den Notify-Dienst unter *Entwicklerwerkzeuge → Aktionen*. Für „Regeneration überfällig“ funktioniert es genauso.
 
 ## Dashboard
 
@@ -153,13 +152,14 @@ entities:
   - entity: button.enthartungsanlage_behalter_voll
 ```
 
-Auch hier sind die Entitäts-IDs Beispiele und müssen an deine angepasst werden.
+Auch hier sind die Entitäts-IDs Beispiele und müssen zu deinen passen.
 
-## Anbindung an die Karte „Heizungskeller Schema“
+## Anbindung an die Boiler Room Scheme Card
 
-Die Karte [Heizungskeller Schema](https://github.com/BeGiBue/heizungskeller-schema) hat eine Tafel **„Enthärtungsanlage“** mit zwei Zeilen. Im Karteneditor, Bereich *Enthärtungsanlage*, wählst du:
+Die Karte [Boiler Room Scheme Card](https://github.com/BeGiBue/home-assistant-boiler-room-scheme-card) hat eine Tafel „Enthärtungsanlage“. Im Karteneditor wählst du im Bereich Enthärtungsanlage:
 
-- **Regeneration** → zum Beispiel „Regenerationen gesamt“ oder „Restbestand Regenerationen“,
-- **Salz** → „Salzfüllstand“ (in Prozent).
+- Letzte Regeneration → „Letzte Regeneration“ (die Tafel zeigt nur das Datum),
+- Salz (%) → „Salzfüllstand“,
+- Restbestand (Regenerationen) → „Restbestand Regenerationen“.
 
-Die Tafel liest nur Werte. Nachfüllen bestätigst du weiterhin über das Gerät der Integration.
+Alle drei Felder sind optional. Die Tafel liest nur Werte. Das Nachfüllen bestätigst du weiterhin am Gerät der Integration.
