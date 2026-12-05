@@ -20,15 +20,6 @@ Die Integration steht im offiziellen HACS-Katalog.
 2. Nach „Water Softener Refill Sensor“ suchen und herunterladen.
 3. Home Assistant neu starten.
 
-### Umstieg von einem benutzerdefinierten Repository
-
-Vor Version 2.0.0 lief die Installation über ein benutzerdefiniertes Repository in HACS. So stellst du auf den Katalog um:
-
-1. In HACS prüfen, ob die Integration über die Suche im Katalog erscheint.
-2. Unter „Benutzerdefinierte Repositories“ nur den Eintrag entfernen. Die Integration dabei nicht deinstallieren.
-3. HACS aktualisieren.
-4. Einrichtung und Dashboards prüfen. Einstellungen, Entitäten, Dienste und gespeicherte Werte bleiben erhalten.
-
 ### Von Hand
 
 Den Ordner `custom_components/water_softener_refill_sensor` aus dem [Repository](https://github.com/BeGiBue/home-assistant-water-softener-refill-sensor) in das Verzeichnis `config/custom_components/` deiner Home-Assistant-Installation kopieren. Danach Home Assistant neu starten.
@@ -55,7 +46,7 @@ Das Formular prüft die Eingaben. Das Ende des Zeitfensters muss nach dem Beginn
 
 ### Warum 17 kg?
 
-Der Behälter der Aqmos R2D2-32 fasst nominell 25 kg Salz. Nutzbar sind davon nur etwa 17 kg. Deshalb ist 17 kg der Standard für neue Einrichtungen. Einrichtungen von vor Version 2.1.0 behalten ihren eingestellten Wert.
+Der Behälter der Aqmos R2D2-32 fasst nominell 25 kg Salz. Nutzbar sind davon nur etwa 17 kg. Deshalb ist 17 kg der Standard.
 
 ### Was ist der „aktuelle Salzbestand“?
 
@@ -87,8 +78,6 @@ Die Uhr der Anlage stellt sich nicht selbst auf Sommer- oder Winterzeit um. Mit 
 | Wird nach der Zeitumstellung von Hand umgestellt | Du stellst die Uhr zweimal im Jahr um, und zwar nach der Umstellungsnacht | immer 02:00 bis 03:00, Sonderfall in den Umstellungsnächten |
 
 Die Einzelheiten stehen unter [Funktionsweise](Funktionsweise#die-uhr-der-anlage-und-die-zeitumstellung).
-
-Update von 2.1.0 oder älter: Bis 2.1.0 ging die Integration immer davon aus, dass die Uhr von Hand umgestellt wird. Seit 2.2.0 gilt auch für bestehende Einrichtungen der Standard „bleibt ganzjährig auf Winterzeit“. Stellst du die Uhr nach jeder Zeitumstellung von Hand um, wählst du unter Konfigurieren einmal „Wird nach der Zeitumstellung von Hand umgestellt“. Sonst liegt das Fenster in der Sommerzeit eine Stunde daneben.
 
 ### Warum 45 Liter?
 
