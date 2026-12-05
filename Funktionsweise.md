@@ -56,7 +56,7 @@ Hätte nachts nur jemand 20 Liter gezapft, läge die Summe bei 20. Dann zählt k
 
 Die Integration braucht den kumulierten Zählerstand, der nur steigt. Den Durchfluss braucht sie nicht. Wie viel zwischen zwei Meldungen dazugekommen ist, rechnet sie selbst aus.
 
-Der Zähler muss eine Volumeneinheit haben. Die Integration versteht die Einheiten von Home Assistant, zum Beispiel Liter, Milliliter, Kubikmeter, Gallonen, Kubikfuß und CCF. Meldet der Zähler keine oder eine unbekannte Einheit, zählt sie nichts und zeigt die Meldung „Einheit des Wasserzählers unbekannt“. Bis Version 1.2.0 galt eine fehlende Einheit stillschweigend als Liter. Ein Kubikmeterzähler hätte dann ein Tausendstel des Verbrauchs gezeigt.
+Der Zähler muss eine Volumeneinheit haben. Die Integration versteht die Einheiten von Home Assistant, zum Beispiel Liter, Milliliter, Kubikmeter, Gallonen, Kubikfuß und CCF. Meldet der Zähler keine oder eine unbekannte Einheit, zählt sie nichts und zeigt die Meldung „Einheit des Wasserzählers unbekannt“.
 
 Ungültige Werte zählen ebenfalls nicht. Dazu gehören negative Zählerstände und Werte, die keine endliche Zahl sind.
 
@@ -82,8 +82,6 @@ Bei „von Hand umgestellt“ erwartet die Integration, dass du die Uhr nach der
 | März (vor auf Sommerzeit) | 03:00 bis 04:00 MESZ (02:00 gibt es in dieser Nacht nicht) | steht noch auf Winterzeit, 02:00 bis 03:00 |
 
 Stelle die Uhr in diesem Fall erst am Sonntag nach 03:00 Uhr um. Stellst du sie schon am Samstagabend um, regeneriert die Anlage in dieser Nacht außerhalb des Fensters. Die Regeneration wird dann womöglich nicht erkannt, und du trägst sie mit `add_regeneration` nach.
-
-Bis Version 2.1.0 kannte die Integration nur das Verhalten „von Hand umgestellt“. Seit 2.2.0 ist „bleibt ganzjährig auf Winterzeit“ der Standard, auch für bestehende Einrichtungen. Bis Version 1.2.0 waren die Umstellungsnächte fehlerhaft: Im März war das Fenster nur eine Minute lang, im Oktober wurde die doppelte Stunde zweimal erfasst.
 
 ## 2. Den Salzbestand rechnen
 
